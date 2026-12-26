@@ -23,7 +23,7 @@ jobs:
         with:
           ref: ${{ matrix.branch }}
           path: src/dynamixel_hardware
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-nightly-${{ matrix.distro }}-${{ github.sha }}
@@ -85,7 +85,7 @@ jobs:
           # not found in upstream origin"; matrix.branch belongs to the
           # dynamixel_hardware checkout above and nowhere else in this job.
           git clone -b main https://github.com/dynamixel-community/dynamixel_hardware_examples src/dynamixel_hardware_examples
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-downstream-${{ matrix.distro }}-${{ github.sha }}
