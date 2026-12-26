@@ -33,9 +33,24 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
 )
+# dynamixel_workbench_toolbox is packaged two different ways depending on its age. Newer releases
+# export a namespaced imported target; the ones shipped with several current distributions still use
+# ament_cmake_export_libraries, which sets ${dynamixel_workbench_toolbox_LIBRARIES} and exports no
+# target at all. Linking the namespaced name unconditionally fails against those with
+#   Target "dynamixel_hardware" links to: dynamixel_workbench_toolbox::dynamixel_workbench_toolbox
+#   but the target was not found.
+# Both spellings are accepted here so the package builds either way.
+if(TARGET dynamixel_workbench_toolbox::dynamixel_workbench_toolbox)
+  set(DXL_WORKBENCH_TOOLBOX_LINK dynamixel_workbench_toolbox::dynamixel_workbench_toolbox)
+else()
+  set(DXL_WORKBENCH_TOOLBOX_LINK ${dynamixel_workbench_toolbox_LIBRARIES})
+  # The old-style package does not carry its include directories on a target either.
+  include_directories(${dynamixel_workbench_toolbox_INCLUDE_DIRS})
+endif()
+
 target_link_libraries(${PROJECT_NAME} PUBLIC
   ${lifecycle_msgs_TARGETS}
-  dynamixel_workbench_toolbox::dynamixel_workbench_toolbox
+  ${DXL_WORKBENCH_TOOLBOX_LINK}
   hardware_interface::hardware_interface
   pluginlib::pluginlib
   rclcpp::rclcpp
